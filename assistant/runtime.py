@@ -45,7 +45,10 @@ class MockFrameSource(FrameSource):
 
     def read(self):
         if not self._script:
-            return "empty"
+            # Script finished: the scene stays as it was last set (usually
+            # empty) and the assistant idles in standby until stopped --
+            # a frame source running dry must never switch it off.
+            return "idle"
         faces = self._script.pop(0)
         self._vision.set_faces(faces)
         return "frame"

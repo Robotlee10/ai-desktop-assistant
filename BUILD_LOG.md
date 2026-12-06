@@ -1,5 +1,15 @@
 # Build log & roadmap
 
+## 2026-12-06 (later) — Fix: assistant switched itself off after ~5 s
+Ahmad ran the mock mode on his Oracle server: greeting printed, then
+"Assistant off." Cause: the mock run was bounded to the 46-tick demo
+script at 10 ticks/second. A real assistant does not do that. Fixed:
+runs are unbounded by default (Ctrl-C stops; `--ticks N` bounds a demo
+run), mock ticks slowed to 0.3 s so a human can interact, and a frame
+source running dry now idles in standby instead of ending the run.
+46 tests passing; verified live — it answered a typed question, greeted
+the visitor, and was still running when killed externally.
+
 ## 2026-12-06 (later) — Autonomous runtime + offline Brain
 Ahmad's correction: the assistant must run itself, not be driven by a
 test script — switch on, it looks for faces, recognises, interacts,

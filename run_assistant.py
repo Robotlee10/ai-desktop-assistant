@@ -88,8 +88,12 @@ def main(argv=None) -> int:
     if args.input == "keyboard":
         print("Type a question and press Enter at any time "
               "(e.g. 'what is the time', 'what is 12 times 7').")
-    ticks = args.ticks or (46 if args.source == "mock" else None)
-    runtime.run(ticks=ticks, tick_seconds=0.1)
+    # Runs until Ctrl-C (a real assistant does not switch itself off
+    # after a few seconds). --ticks N bounds a run for demos/tests.
+    # Mock ticks are slowed down so a human can actually interact.
+    ticks = args.ticks or None
+    runtime.run(ticks=ticks,
+                tick_seconds=0.3 if args.source == "mock" else 0.05)
     print("Assistant off.")
     return 0
 

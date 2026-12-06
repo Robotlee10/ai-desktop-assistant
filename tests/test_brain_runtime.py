@@ -74,6 +74,15 @@ class TestRuntime(unittest.TestCase):
                         bot.speech_out.said)
         self.assertTrue(any(e.startswith("heard:") for e in runtime.events))
 
+    def test_source_running_dry_does_not_stop_runtime(self):
+        bot = build_simulated()
+        vision: MockVision = bot.vision  # type: ignore[assignment]
+        source = MockFrameSource([], vision)
+        self.assertEqual(source.read(), "idle")
+        runtime = Runtime(bot, source, brain=brain())
+        runtime.run(ticks=3, tick_seconds=0)  # bounded only by the caller
+        self.assertIs(bot.sm.state, State.STANDBY)
+
     def test_standby_when_nobody_there(self):
         bot = build_simulated()
         vision: MockVision = bot.vision  # type: ignore[assignment]

@@ -77,25 +77,18 @@ class Assistant:
             self.log.append("unknown-face")  # detected, never identified
 
     def converse_once(self) -> str:
-        """One scripted exchange: listen -> think -> speak."""
+        """One exchange: listen -> think (offline Brain) -> speak."""
+        from .brain import Brain
         self.sm.speech_started()
         heard = self.speech_in.listen()
         self.sm.speech_ended()
-        reply = self._reply_to(heard)
+        reply, gesture = Brain().respond(heard)
+        if gesture == "nod":
+            self.gestures.play(PanTiltController.nod())
+        elif gesture == "shake":
+            self.gestures.play(PanTiltController.shake())
         self.speak(reply)
         return reply
-
-    def _reply_to(self, heard: str) -> str:
-        text = (heard or "").strip().lower()
-        if not text:
-            self.gestures.play(PanTiltController.shake())
-            return "I did not catch that."
-        if "your name" in text:
-            return "I am your desktop assistant, built by the group."
-        if "time" in text:
-            return "I will read the clock on the Pi build."
-        self.gestures.play(PanTiltController.nod())
-        return f"You said: {heard}"
 
     def speak(self, text: str) -> None:
         was = self.sm.state

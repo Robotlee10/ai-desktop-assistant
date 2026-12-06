@@ -12,9 +12,28 @@ backend. See `BUILD_LOG.md` for what is proven and what awaits the Pi.
 ## Run it (any laptop/VM)
 
 ```bash
-python3 -m unittest discover -s tests   # 35 tests
+python3 -m unittest discover -s tests   # 45 tests
 python3 main.py                          # full simulated encounter
 ```
+
+## Switch the assistant ON
+
+`run_assistant.py` is the real entry point — it runs itself. It wakes
+when a face appears, tracks it, greets enrolled people by name, answers
+questions **offline** and speaks the answers, then returns to standby
+when you leave.
+
+```bash
+python3 run_assistant.py --source mock                     # simulation, anywhere
+python3 run_assistant.py --source webcam --input keyboard  # PC: real faces, typed questions
+```
+
+The offline **Brain** (`assistant/brain.py`) answers: time, date, day,
+"who am I" (from your recognised face), its name, what it can do,
+simple maths ("what is 12 times 7"), jokes, greetings — and honestly
+says when it doesn't know. No internet is used anywhere; an optional
+online lookup can slot behind the same interface later, as the
+proposal's scope allows.
 
 ## Test it for real on a PC (webcam)
 

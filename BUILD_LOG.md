@@ -1,5 +1,23 @@
 # Build log & roadmap
 
+## 2026-12-06 (later) — Autonomous runtime + offline Brain
+Ahmad's correction: the assistant must run itself, not be driven by a
+test script — switch on, it looks for faces, recognises, interacts,
+and answers questions (time etc.) fully offline, per the proposal
+(offline core; online only as an optional enhancement).
+- `assistant/brain.py`: offline Q&A — time/date/day (real clock),
+  who-am-I (uses recognised name), name, capabilities, simple maths
+  (AST-safe, no eval), jokes, greetings; honest don't-know + shake.
+  Found-and-fixed bug: "times" matched the time intent — now word-boundary.
+- `assistant/runtime.py`: the autonomous loop (frame → wake/track/
+  greet-by-name → listen → brain → speak + nod/shake → standby on
+  departure), frame sources injected (webcam / mock; Pi camera later).
+- `run_assistant.py`: the switch-on entry point (`--source mock|webcam`,
+  `--input keyboard|none`; Vosk mic + eSpeak slot in on the Pi).
+- Suite: 45 tests, all passing. Mock run verified end-to-end: typed
+  "what is the time" was answered with the real time, and the scripted
+  visitor was greeted by name when his face appeared.
+
 ## 2026-12-06 (later) — PC webcam test added + real OpenCV path verified
 `pc_webcam_test.py`: real YuNet/SFace against a PC webcam, project
 tracking controller + enrolment store, mock servos (terminal shows the

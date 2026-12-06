@@ -25,12 +25,42 @@ class SpeechOut(ABC):
         """Speak the text (blocking)."""
 
 
+class KeyboardSpeechIn(SpeechIn):
+    """Type-to-talk input for PCs/servers with no microphone or Vosk
+    model. `poll()` is non-blocking (select on stdin) so the vision
+    loop keeps running while you type; `listen()` blocks."""
+
+    def __init__(self, stream=None):
+        import sys
+        self._stream = stream or sys.stdin
+
+    def poll(self) -> str | None:
+        import select
+        try:
+            ready, _, _ = select.select([self._stream], [], [], 0)
+        except (ValueError, OSError):
+            return None
+        if not ready:
+            return None
+        line = self._stream.readline()
+        return line.strip() if line else None
+
+    def listen(self) -> str:
+        try:
+            return input("> ").strip()
+        except EOFError:
+            return ""
+
+
 class StubSpeechIn(SpeechIn):
     def __init__(self, phrases: list[str] | None = None):
         self._phrases = list(phrases or [])
 
     def push(self, phrase: str) -> None:
         self._phrases.append(phrase)
+
+    def poll(self) -> str | None:
+        return self._phrases.pop(0) if self._phrases else None
 
     def listen(self) -> str:
         return self._phrases.pop(0) if self._phrases else ""

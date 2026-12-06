@@ -1,0 +1,9 @@
+# Raspberry Pi only -- the simulation and tests need NONE of these.
+opencv-contrib-python>=4.8
+numpy
+vosk
+sounddevice
+adafruit-circuitpython-pca9685
+adafruit-blinka
+luma.oled
+Pillow

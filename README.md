@@ -1,0 +1,48 @@
+# AI-Powered Interactive Desktop Assistant
+
+Final-year project (group of five, FUOYE Mechatronics): a Raspberry Pi 4
+(4 GB RAM) desktop assistant with face recognition, offline voice interaction,
+animated OLED expressions, and a **servo-actuated pan–tilt head** that
+physically turns to face and follow the user.
+
+**Status: all software is built and tested in simulation.** No hardware
+is required to run this repo — every hardware-facing module has a mock
+backend. See `BUILD_LOG.md` for what is proven and what awaits the Pi.
+
+## Run it (any laptop/VM)
+
+```bash
+python3 -m unittest discover -s tests   # 32 tests
+python3 main.py                          # full simulated encounter
+```
+
+No third-party packages are needed for the simulation/tests (pure
+Python 3 standard library). Real Pi backends need the packages in
+`requirements-pi.txt`.
+
+## Layout
+
+| Module | What it does |
+|---|---|
+| `assistant/config.py` | All tunable numbers (thresholds, limits, model paths) |
+| `assistant/tracking.py` | **Pan–tilt controller**: pixel error → P-control → smoothed, limited servo angles; nod/shake/scan gesture keyframes |
+| `assistant/servos.py` | Servo HAL: mock (logs angles) + PCA9685 (real, separate servo PSU) |
+| `assistant/state_machine.py` | standby → awake → listening → thinking → speaking, wake on presence, presence timeout |
+| `assistant/vision.py` | Face backend interface: mock + OpenCV YuNet/SFace |
+| `assistant/enrolment.py` | Consent-based enrolment store (embeddings only, local JSON, deletable) |
+| `assistant/expressions.py` | The six OLED faces as code (128×64 rasteriser) |
+| `assistant/display.py` | Mock display + SH1106 OLED backend |
+| `assistant/speech.py` | Speech interfaces: stubs + Vosk (in) / eSpeak NG (out) |
+| `assistant/app.py` | Wiring: the assistant loop + simulated/Pi builders |
+
+## Privacy by design
+- Recognition is **consent-based**: enrolment requires an explicit
+  consent flag in code; unknown faces are detected but never identified.
+- Only embeddings (numbers) are stored — never face images. Local file,
+  no cloud. Anyone can be deleted from the store.
+
+## On the Pi (later)
+1. Download the two ONNX models + Vosk model into `models/` (RESEARCH.md).
+2. `pip install -r requirements-pi.txt`
+3. Swap the mock backends in `app.py` for `OpenCVVision`,
+   `PCA9685ServoHAL`, `SH1106Display`, `VoskSpeechIn`, `EspeakSpeechOut`.

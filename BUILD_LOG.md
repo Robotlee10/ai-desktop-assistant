@@ -1,0 +1,51 @@
+# Build log & roadmap
+
+## 2026-12-06 (later) — Target board changed: Pi 4, 4 GB RAM
+Ahmad confirmed the group is using a Pi 4 (4 GB), not a Pi 5. Docs
+updated (README, RESEARCH addendum). One code change for the slower
+CPU: SFace identification no longer runs every frame — it runs on a
+face's arrival and at most every 90 frames of continuous presence;
+YuNet detection + tracking still run per frame. Tests: 32 passing
+(same suite, app test adjusted for the recheck interval).
+
+## 2026-12-06 — Software build, simulation-first (Ahmad, solo start)
+
+Research pass first (`RESEARCH.md`): stack confirmed; two corrections —
+SFace model file is `face_recognition_sface_2021dec.onnx`, and YuNet
+must be the `2023mar` file for OpenCV 4.x.
+
+Built in order, tested at each stage — **32 unit tests, all passing**
+(`python3 -m unittest discover -s tests`), plus a full simulated
+encounter demo (`python3 main.py`): a synthetic user is enrolled with
+consent, greeted by name, tracked by the pan servo as they drift across
+the frame, holds a stub conversation, and a stranger is detected but
+never identified.
+
+| Stage | Status |
+|---|---|
+| (a) Config + skeleton | ✅ done, config JSON round-trip tested |
+| (b) Pan–tilt tracking controller + gestures | ✅ done, 10 tests (direction, deadband, limits, rate limit, convergence, gesture bounds) |
+| (c) State machine (standby/awake/listening/thinking/speaking) | ✅ done, fake-clock timeout tests |
+| (d) Vision interface + enrolment store (mock backend; OpenCV backend written, needs Pi to run) | ✅ mock tested: consent gate, identify, unknown, persistence, delete |
+| (e) Expression renderer — six faces | ✅ done, all distinct, speaking mouth animates |
+| (f) Speech interfaces (stubs; Vosk/eSpeak backends written, need Pi) | ✅ stub + command-construction tests |
+
+## Known tuning point for the hardware phase
+The tracking controller accumulates Kp × error each step (integral-like
+behaviour): smooth in simulation, but on the real head the group must
+log error-vs-time and tune Kp / smoothing / max-step — that tuning *is*
+the Chapter 4 tracking experiment (centring error, settling time,
+overshoot) from the amendment pack.
+
+## What awaits hardware (nothing else blocks)
+- [ ] Pi 4 (4 GB) + Camera Module 3: run `OpenCVVision`, calibrate SFace threshold
+- [ ] PCA9685 + 2× MG996R + separate 5-6V PSU: run `PCA9685ServoHAL`, tune tracking gains
+- [ ] SH1106 OLED: run `SH1106Display`, check face legibility at 128×64
+- [ ] USB mic/speaker: run `VoskSpeechIn` + `EspeakSpeechOut`
+- [ ] Group: pick wake interaction (presence-only vs push-to-talk) — state machine supports both
+
+## Not done / not claimed
+- No GitHub push (Ahmad to say when).
+- OpenCV/Vosk/PCA9685/SH1106 backends are written but **untested on
+  hardware** — they have never run against a real Pi. Only the mock
+  path is proven.

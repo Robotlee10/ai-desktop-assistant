@@ -12,9 +12,28 @@ backend. See `BUILD_LOG.md` for what is proven and what awaits the Pi.
 ## Run it (any laptop/VM)
 
 ```bash
-python3 -m unittest discover -s tests   # 32 tests
+python3 -m unittest discover -s tests   # 35 tests
 python3 main.py                          # full simulated encounter
 ```
+
+## Test it for real on a PC (webcam)
+
+The YuNet/SFace vision is plain OpenCV, so it runs on a laptop webcam
+before any Pi hardware exists (servos stay mocked — the terminal shows
+the angles the head would move to):
+
+```bash
+pip install opencv-contrib-python numpy
+# download the two models into models/ -- see models/README.md
+python3 pc_webcam_test.py --enrol-name Ahmad
+# in the preview: 'e' enrols the visible face (consent prompt first),
+# 'q' quits. Headless: --no-window --frames 30
+```
+
+Verified 2026-12-06: with OpenCV installed, the real YuNet + SFace
+models load through this script and detection runs (a blank frame
+returns no faces, as it should); with no camera attached the script
+exits with a clear message instead of a traceback.
 
 No third-party packages are needed for the simulation/tests (pure
 Python 3 standard library). Real Pi backends need the packages in

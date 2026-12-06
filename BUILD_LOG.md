@@ -1,5 +1,15 @@
 # Build log & roadmap
 
+## 2026-12-06 (later) — PC webcam test added + real OpenCV path verified
+`pc_webcam_test.py`: real YuNet/SFace against a PC webcam, project
+tracking controller + enrolment store, mock servos (terminal shows the
+angles). Keys: 'e' enrol (terminal consent prompt), 'q' quit;
+`--no-window --frames N` for headless. 3 new tests (35 total, passing).
+Verified on this VM with OpenCV 5.1 in a venv: both real models load
+through the script, detection on a blank frame returns [], and with no
+camera attached it exits cleanly with a clear message (code 3). Not yet
+run against a real face/camera — that is Ahmad's PC test.
+
 ## 2026-12-06 (later) — Target board changed: Pi 4, 4 GB RAM
 Ahmad confirmed the group is using a Pi 4 (4 GB), not a Pi 5. Docs
 updated (README, RESEARCH addendum). One code change for the slower
@@ -45,7 +55,7 @@ overshoot) from the amendment pack.
 - [ ] Group: pick wake interaction (presence-only vs push-to-talk) — state machine supports both
 
 ## Not done / not claimed
-- No GitHub push (Ahmad to say when).
+- Pushed 2026-12-06 to github.com/Robotlee10/ai-desktop-assistant (public, commit 50e01e6) at Ahmad's request.
 - OpenCV/Vosk/PCA9685/SH1106 backends are written but **untested on
   hardware** — they have never run against a real Pi. Only the mock
   path is proven.
